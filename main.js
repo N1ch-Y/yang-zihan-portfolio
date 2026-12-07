@@ -137,6 +137,26 @@ if (chapters && document.querySelector("#page-number")) {
   let lastInput = 0;
   let totalDelta = 0;
   let wheelAdvanced = false;
+  function advanceByWheel(delta) {
+    const now = performance.now();
+    if (now - lastInput > 150) {
+      wheelAdvanced = false;
+      totalDelta = 0;
+    }
+    lastInput = now;
+    if (wheelAdvanced || desired !== null) return;
+    totalDelta += delta;
+    if (Math.abs(totalDelta) < 32) return;
+    wheelAdvanced = true;
+    go(active + Math.sign(totalDelta));
+  }
+
+  window.addEventListener("message", (event) => {
+    const frame = screens[active]?.querySelector(".is-expanded .work-embed iframe");
+    if (!frame || event.source !== frame.contentWindow || event.data?.type !== "portfolio-embed-wheel") return;
+    if (Number.isFinite(event.data.delta)) advanceByWheel(event.data.delta);
+  });
+
   function verticalPanel(direction) {
     const panel = screens[active]?.querySelector(".screen-inner");
     if (!panel) return null;
@@ -159,18 +179,8 @@ if (chapters && document.querySelector("#page-number")) {
       return;
     }
     event.preventDefault();
-    const now = performance.now();
-    if (now - lastInput > 150) {
-      wheelAdvanced = false;
-      totalDelta = 0;
-    }
-    lastInput = now;
-    if (wheelAdvanced || desired !== null) return;
     const factor = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? chapters.clientWidth : 1;
-    totalDelta += delta * factor;
-    if (Math.abs(totalDelta) < 32) return;
-    wheelAdvanced = true;
-    go(active + Math.sign(totalDelta));
+    advanceByWheel(delta * factor);
   }, { passive: false });
 
   let swipe = null;
@@ -246,6 +256,15 @@ function loadProjectFrames(container) {
 loadProjectFrames(document);
 
 document.addEventListener("click", (event) => {
+  const closeEmbed = event.target.closest("[data-close-embed]");
+  if (closeEmbed) {
+    const panel = closeEmbed.closest("[data-project-flow]");
+    panel.querySelector("[data-project-content]").hidden = true;
+    panel.classList.remove("is-expanded");
+    panel.querySelectorAll("[data-expand-project]").forEach((link) => link.setAttribute("aria-expanded", "false"));
+    panel.querySelector(".button[data-expand-project]").focus();
+    return;
+  }
   const trigger = event.target.closest("[data-expand-project]");
   if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const panel = trigger.closest("[data-project-flow]");
@@ -253,9 +272,11 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
 
   if (content.hidden) {
-    const projects = panel.querySelector("[data-project-template]").content.cloneNode(true);
-    loadProjectFrames(projects);
-    content.append(projects);
+    if (!content.firstElementChild) {
+      const projects = panel.querySelector("[data-project-template]").content.cloneNode(true);
+      loadProjectFrames(projects);
+      content.append(projects);
+    }
     content.hidden = false;
     panel.classList.add("is-expanded");
     panel.querySelectorAll("[data-expand-project]").forEach((link) => {
@@ -265,9 +286,13 @@ document.addEventListener("click", (event) => {
 
   const project = document.getElementById(trigger.dataset.expandProject);
   const heading = document.getElementById(project.getAttribute("aria-labelledby"));
+  heading.focus({preventScroll:true});
+  if (content.classList.contains("expanded-embed")) {
+    panel.scrollTop = 0;
+    return;
+  }
   const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
   const scrollTarget = project.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - headerBottom - 14;
-  heading.focus({preventScroll:true});
   panel.scrollTo({top: scrollTarget, behavior: reducedMotion.matches ? "instant" : "smooth"});
 });
 

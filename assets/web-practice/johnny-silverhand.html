@@ -376,7 +376,7 @@ button.panel-item:focus-visible { outline-offset: -3px; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes signal { 18% { opacity: .8; transform: translateX(3%); } 43% { opacity: .32; transform: translateX(-1%); } to { opacity: 0; transform: none; } }
 
-@media (max-width: 760px) {
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   body { display: block; }
   .boot-frame { grid-template-rows: auto 1fr auto; }
   .boot-portrait {
@@ -454,6 +454,62 @@ button.panel-item:focus-visible { outline-offset: -3px; }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
   animation-duration: .01ms !important; transition-duration: .01ms !important;
 }
+
+/* The portfolio frame defines the space available for the terminal. */
+body { height: 100dvh; min-height: 0; }
+.terminal { width: min(100%, calc(100dvh * 1672 / 941)); }
+.card-caption { pointer-events: none; }
+
+@media (min-aspect-ratio: 1/1) {
+  @container (max-width: 580px) {
+    .nav button { font-size: clamp(9px,2cqw,13px); }
+    .details { left: 71%; top: 42%; width: 28%; }
+    .details dl, .details blockquote, .equipment-note { font-size: clamp(8px,1.9cqw,12px); }
+    .details blockquote, .equipment-note { margin-top: 2cqw; }
+    .footer button { width: max(17px,4cqw); height: max(17px,4cqw); }
+    .footer img { width: max(12px,3.2cqw); }
+    .recruit { font-size: clamp(9px,2.2cqw,15px); }
+    .card-caption, .transmission-label { display: none; }
+  }
+}
+
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
+  .terminal {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0 4% clamp(4px,1.6dvh,12px);
+    grid-template-rows: auto auto minmax(0,1fr) auto auto auto;
+  }
+  .top { padding: clamp(5px,1.5dvh,12px) 0 5px; }
+  .utility { width: 38px; height: 38px; }
+  .nav button { min-height: 40px; }
+  .scene { top: 85px; height: min(128cqw,calc(100dvh - 140px)); }
+  .terminal .dossier { min-height: 0; align-self: stretch; }
+  .terminal .details { top: auto; bottom: 4%; width: min(66%,350px); }
+  .terminal .details dl { gap: clamp(3px,1dvh,6px); }
+  .details blockquote { margin-top: clamp(4px,1dvh,10px); }
+  .equipment-shot { height: min(62cqw,36dvh); }
+  .malorian-shot { top: min(29cqw,15dvh); height: min(49cqw,30dvh); }
+  .gallery { height: min(23cqw,15dvh); }
+  .recruit { height: clamp(37px,8dvh,52px); margin-top: 8px; }
+  .transmission { height: min(21cqw,10dvh); margin-top: 6px; }
+  .footer { margin-top: 4px; }
+  .footer button { width: clamp(36px,8dvh,43px); height: clamp(36px,8dvh,43px); }
+}
+
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) and (max-height: 480px) {
+  .wordmark { left: auto; right: 0; top: 0; width: 42%; }
+  .terminal .details { width: 55%; bottom: 1%; padding: 4px 6px; }
+  .terminal .details dl { gap: 2px; font-size: clamp(9px,2.65cqw,12px); }
+  .details dl div { grid-template-columns: 40% 1fr; }
+  .details blockquote, .equipment-note { margin-top: 4px; font-size: clamp(9px,2.65cqw,12px); line-height: 1.25; }
+  .figure { width: 61%; }
+  .alt-portrait { width: 113%; left: -26%; }
+  .arm-portrait { width: 65%; }
+  .equipment-shot { width: 59%; }
+}
+
 </style>
   
 </head>
@@ -1035,6 +1091,15 @@ reducedMotion.addEventListener("change", () => {
 
 renderState();
 playOpening();
+
+window.addEventListener("wheel", (event) => {
+  if (window.parent === window || event.ctrlKey || document.querySelector("dialog[open]")) return;
+  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  if (delta === 0) return;
+  const units = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? innerHeight : 1;
+  window.parent.postMessage({ type: "portfolio-embed-wheel", delta: delta * units }, "*");
+}, { passive: true });
+
 </script>
 </body>
 </html>
