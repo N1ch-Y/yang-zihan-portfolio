@@ -464,11 +464,13 @@ body { height: 100dvh; min-height: 0; }
   @container (max-width: 580px) {
     .nav button { font-size: clamp(9px,2cqw,13px); }
     .details { left: 71%; top: 42%; width: 28%; }
+    .details dl div { grid-template-columns: 48% 1fr; gap: 3px; }
     .details dl, .details blockquote, .equipment-note { font-size: clamp(8px,1.9cqw,12px); }
     .details blockquote, .equipment-note { margin-top: 2cqw; }
     .footer button { width: max(17px,4cqw); height: max(17px,4cqw); }
     .footer img { width: max(12px,3.2cqw); }
     .recruit { font-size: clamp(9px,2.2cqw,15px); }
+    .transmission { top: 77%; height: 17.5%; }
     .card-caption, .transmission-label { display: none; }
   }
 }
@@ -502,7 +504,7 @@ body { height: 100dvh; min-height: 0; }
   .wordmark { left: auto; right: 0; top: 0; width: 42%; }
   .terminal .details { width: 55%; bottom: 1%; padding: 4px 6px; }
   .terminal .details dl { gap: 2px; font-size: clamp(9px,2.65cqw,12px); }
-  .details dl div { grid-template-columns: 40% 1fr; }
+  .details dl div { grid-template-columns: 46% 1fr; gap: 3px; }
   .details blockquote, .equipment-note { margin-top: 4px; font-size: clamp(9px,2.65cqw,12px); line-height: 1.25; }
   .figure { width: 61%; }
   .alt-portrait { width: 113%; left: -26%; }
