@@ -127,7 +127,24 @@ figure, p, h1, h2, h3, dl, dd { margin: 0; }
 }
 .hero-title span, .section-title span { color: var(--lime); }
 .hero-subtitle { display: flex; gap: 19px; align-items: center; color: var(--soft); font-size: 15px; letter-spacing: .16em; }
-.hero-subtitle span:first-child { color: var(--text); font-size: clamp(27px, 3vw, 43px); font-weight: 800; line-height: 1.05; }
+.hero-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-size: clamp(27px, 3vw, 43px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-decoration: underline 1px #d3fa4480;
+  text-underline-offset: .2em;
+  transform-origin: left center;
+  transition: transform 260ms var(--ease), color 180ms ease;
+}
+.hero-name:is(:hover, :focus-visible) { color: var(--lime); transform: scale(1.09); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-name { transition: none; }
+  .hero-name:is(:hover, :focus-visible) { transform: none; }
+}
 .hero-subtitle i { width: 31px; height: 1px; background: #e6ecd57d; }
 .hero-description { color: var(--soft); margin: 21px 0 29px; letter-spacing: .06em; }
 .button {
