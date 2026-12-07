@@ -236,6 +236,15 @@ if (chapters && document.querySelector("#page-number")) {
   go(Math.max(0, indexForHash(location.hash)), { instant: true });
 }
 
+function loadProjectFrames(container) {
+  for (const frame of container.querySelectorAll("iframe[data-project-src]")) {
+    if (location.protocol === "file:") frame.sandbox.add("allow-same-origin");
+    frame.src = frame.dataset.projectSrc;
+  }
+}
+
+loadProjectFrames(document);
+
 document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-expand-project]");
   if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -244,7 +253,9 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
 
   if (content.hidden) {
-    content.append(panel.querySelector("[data-project-template]").content.cloneNode(true));
+    const projects = panel.querySelector("[data-project-template]").content.cloneNode(true);
+    loadProjectFrames(projects);
+    content.append(projects);
     content.hidden = false;
     panel.classList.add("is-expanded");
     panel.querySelectorAll("[data-expand-project]").forEach((link) => {
