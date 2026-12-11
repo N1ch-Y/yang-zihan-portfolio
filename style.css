@@ -167,7 +167,7 @@ figure, p, h1, h2, h3, dl, dd { margin: 0; }
 .button-icon { width: 10px; height: 10px; border: 1px solid currentColor; display: inline-block; flex: 0 0 auto; position: relative; }
 
 .work { background: radial-gradient(ellipse at 68% 42%, #252a20 0%, #111510 53%, #0b0e0b 100%); }
-.section-heading { margin-bottom: clamp(16px, 3.2vh, 34px); }
+.section-heading, .about-heading { margin-bottom: clamp(16px, 3.2vh, 34px); }
 .section-title { margin-top: .2em; font: 800 clamp(42px, 6vw, 98px)/1.13 var(--sans); letter-spacing: -.065em; }
 .work .section-title { font-size: clamp(39px, 4.7vw, 76px); }
 .work-layout { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 2fr); align-items: start; gap: clamp(23px, 4vw, 63px); }
@@ -211,6 +211,8 @@ figure, p, h1, h2, h3, dl, dd { margin: 0; }
 
 .about { background: #151918; }
 .about-inner { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(25px, 5vw, 80px); align-items: center; }
+.about-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 14px; }
+.about-heading > .section-heading { margin-bottom: 0; }
 .about-intro { margin: 25px 0 30px; max-width: 29em; color: var(--soft); line-height: 1.8; }
 .practice-list { border-top: 1px solid var(--line); }
 .practice-list div { display: grid; grid-template-columns: 6em 1fr; align-items: baseline; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -227,7 +229,7 @@ figure, p, h1, h2, h3, dl, dd { margin: 0; }
 }
 .contact-inner .section-title { font-size: clamp(49px, 7.3vw, 110px); }
 .contact-description { margin: 22px 0 27px; color: var(--soft); }
-.contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-action, .contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .contact-note, .copy-status { color: var(--muted); font-size: 13px; margin-top: 6px; }
 .copy-status { min-height: 1.6em; color: var(--lime); }
 
@@ -1109,6 +1111,12 @@ figure, p, h1, h2, h3, dl, dd { margin: 0; }
   .badge-photo { height: 115px; }
   .uniform-gallery .gallery-art { padding: 3px; }
   .uniform-gallery.ui-grid, .uniform-gallery.editorial-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 400px) {
+  .hero-inner { padding-bottom: calc(var(--floor-height) + 13.15vw + 44px); }
+}
+@media (max-width: 600px) and (max-height: 620px) {
+  .about-inner { padding-top: calc(50svh + 122px); }
 }
 @media (max-height: 455px) and (min-width: 801px) {
   .chapter-scrub { top: 50%; height: 50svh; min-height: 0; }
