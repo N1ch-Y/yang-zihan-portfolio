@@ -1,5 +1,6 @@
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const chapters = document.querySelector("#chapters");
+const resumeDialog = document.querySelector("#resume-dialog");
 
 if (chapters && document.querySelector("#page-number")) {
   const screens = Array.from(chapters.querySelectorAll(":scope > .screen"));
@@ -138,6 +139,7 @@ if (chapters && document.querySelector("#page-number")) {
   let totalDelta = 0;
   let wheelAdvanced = false;
   function advanceByWheel(delta) {
+    if (resumeDialog?.open) return;
     const now = performance.now();
     if (now - lastInput > 150) {
       wheelAdvanced = false;
@@ -165,7 +167,7 @@ if (chapters && document.querySelector("#page-number")) {
   }
 
   document.addEventListener("wheel", (event) => {
-    if (event.ctrlKey || document.fullscreenElement || event.target.closest('dialog')) return;
+    if (event.ctrlKey || document.fullscreenElement || resumeDialog?.open || event.target.closest('dialog')) return;
     const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
     const delta = horizontal ? event.deltaX : event.deltaY;
     if (delta === 0) return;
@@ -223,7 +225,7 @@ if (chapters && document.querySelector("#page-number")) {
   }, { passive: false });
 
   document.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("button, input, textarea, select, video, dialog, [contenteditable]")) return;
+    if (event.defaultPrevented || resumeDialog?.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("button, input, textarea, select, video, dialog, [contenteditable]")) return;
     if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
       go(event.key === "Home" ? 0 : screens.length - 1);
@@ -599,6 +601,28 @@ if (viewer) {
     if (event.key === "ArrowLeft") show(index - 1);
     if (event.key === "ArrowRight") show(index + 1);
   });
+}
+
+if (resumeDialog) {
+  const scroll = resumeDialog.querySelector(".resume-scroll");
+  let opener;
+  document.querySelectorAll("[data-resume]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      resumeDialog.showModal();
+      scroll.scrollTop = 0;
+    });
+  });
+  resumeDialog.addEventListener("click", (event) => { if (event.target === resumeDialog) resumeDialog.close(); });
+  resumeDialog.addEventListener("close", () => opener?.focus({preventScroll:true}));
+  resumeDialog.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || scroll.contains(event.target)) return;
+    event.preventDefault();
+    const units = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? scroll.clientHeight : 1;
+    scroll.scrollBy({top: event.deltaY * units, behavior: "instant"});
+  }, {passive: false});
 }
 
 const copy = document.querySelector("[data-copy]");
